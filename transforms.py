@@ -472,6 +472,12 @@ _BINH_THUONG_PATTERNS = {
     "KHÔNG GHI NHẬN BẤT THƯỜNG",
     "CHƯA PHÁT HIỆN BẤT THƯỜNG",
     "KHÔNG PHÁT HIỆN BẤT THƯỜNG",
+    # Cau "binh thuong" co san trong sheet NhapLieu cua Mau 03 (dong Sieu am: go 1 =
+    # lay gia tri cot B) - truoc day bi coi nham la bat thuong va dua vao DANH GIA
+    # (them 13/12/2026 cung luc voi cot SATG).
+    "HIỆN CHƯA THẤY BẤT THƯỜNG TRÊN SIÊU ÂM TỔNG QUÁT",
+    "HIỆN CHƯA THẤY BẤT THƯỜNG TRÊN SIÊU ÂM TUYẾN GIÁP",
+    "HIỆN CHƯA THẤY BẤT THƯỜNG TRÊN SIÊU ÂM TUYẾN VÚ",
 }
 
 
@@ -492,10 +498,10 @@ def xquang_flag(raw, **kw):
     return "x", None
 
 
-# Alias dung chung cho Sieu am tong quat / Sieu am vu (cot satq/satv) - cung
+# Alias dung chung cho Sieu am tong quat / tuyen giap / vu (cot satq/satg/satv) - cung
 # logic nhu xquang_flag nhung ten trung tinh hon, dung de phan loai bt/x KHI
 # CAN (vd de biet co dua vao Danh gia hay khong), KHONG lam doi cach hien thi
-# hien tai cua cot satq/satv (van la verbatim nguyen van - yeu cau rieng
+# hien tai cua cot satq/satg/satv (van la verbatim nguyen van - yeu cau rieng
 # truoc do cua Jo, khong doi) - yeu cau Jo 30/09/2026 dot 3.
 finding_flag = xquang_flag
 
