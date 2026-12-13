@@ -64,8 +64,14 @@ def _record_font_flags(rec, col_id):
     if col_id == "huyetap":
         # nguong THA nguoi truong thanh: tam thu>=140 HOAC tam truong>=90 -> in dam + do (yeu cau Jo 30/09/2026)
         return bool(rec.get("huyetap_cao")), False
-    if col_id in ("nt", "ctm"):
-        # Nuoc tieu / CTM: ket qua "x" (co chi so ngoai tham chieu) -> in dam + do
+    if col_id in ("noi", "ngoai", "dalieu", "sanphukhoa", "mat", "tmh", "rhm"):
+        # Kham lam sang: phan loai khac 1 (>=2, hoac 'Tu choi kham') -> in dam + do (yeu cau Jo 13/12/2026)
+        v = rec.get(col_id)
+        if v is None or str(v).strip() == "":
+            return False, False
+        return str(v).strip() not in ("1", "1.0"), False
+    if col_id in ("nt", "ctm", "xq", "satq", "satg", "satv"):
+        # Nuoc tieu / CTM / X-quang / Sieu am (them 13/12/2026): ket qua "x" (co chi so ngoai tham chieu) -> in dam + do
         # (yeu cau Jo 12/11/2026); "bt" giu nguyen dinh dang thuong
         return str(rec.get(col_id) or "").strip().lower() == "x", False
     return False, False
