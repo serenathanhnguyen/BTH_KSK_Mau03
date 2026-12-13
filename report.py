@@ -33,10 +33,10 @@ TEMPLATE_COL_LETTER = {
     "matphai": "K", "mattrai": "L",
     "noi": "M", "ngoai": "N", "dalieu": "O", "sanphukhoa": "P", "mat": "Q", "tmh": "R", "rhm": "S",
     "ctm": "T", "alt": "U", "ast": "V", "ure": "W", "cre": "X", "aciduric": "Y", "glu": "Z",
-    "cho": "AA", "tri": "AB", "hdl": "AC", "ldl": "AD", "nt": "AE", "satq": "AF", "satv": "AG", "xq": "AH",
-    "xeploai": "AI", "danhgia": "AJ", "ghichu": "AK", "canhbao": "AL",
+    "cho": "AA", "tri": "AB", "hdl": "AC", "ldl": "AD", "nt": "AE", "satq": "AF", "satg": "AG", "satv": "AH", "xq": "AI",
+    "xeploai": "AJ", "danhgia": "AK", "ghichu": "AL", "canhbao": "AM",
 }
-TEMPLATE_LAST_COL = column_index_from_string("AL")  # 38 (them cot DANH GIA truoc GHI CHU, 30/09/2026)
+TEMPLATE_LAST_COL = column_index_from_string("AM")  # 39 (them cot DANH GIA truoc GHI CHU 30/09/2026; them cot SATG sau SATQ 13/12/2026)
 TEMPLATE_DATA_ROWS = list(range(9, 19))     # 10 dong mau san co
 TEMPLATE_TOTAL_ROW = 19
 TEMPLATE_STAT_START = 21                    # "Tổng số:" ; Loại 1..5 = 22..26
