@@ -255,14 +255,10 @@ def build_report(records, enabled_columns, meta, out_path, template_path=TEMPLAT
 
     # Jo da xoa hang ghi chu "chi so in dam/in nghieng..." khoi template 30/09/2026
     # nen KHONG con ghi lai dong nay nua (truoc day o day).
-    # ngay ky luon giu dang cham cham, KHONG dien so cu the (QUY TAC 4)
-    date_col_letter = get_column_letter(remap_col(column_index_from_string("V")))
-    ws[f"{date_col_letter}{date_row}"] = "Ngày ......... tháng ......... năm ........."
+    # Khoi ngay/GIAM DOC ben phai da co san trong template (AC) nen KHONG ghi them
+    # khoi o cot V nua (tranh bi trung khi xuat file). Chi ghi phan "Nguoi Lap Bang" ben trai.
     ws[f"B{sign_row}"] = "Người Lập Bảng"
-    ws[f"{date_col_letter}{sign_row}"] = "GIÁM ĐỐC"
     ws[f"B{name_row}"] = meta.get("nguoi_lap_bang", "Nguyễn Thị Ngọc Sương")
-    if meta.get("giam_doc"):
-        ws[f"{date_col_letter}{name_row}"] = meta["giam_doc"]
 
     n_cols_final = TEMPLATE_LAST_COL - len(deleted_cols)
 
