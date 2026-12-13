@@ -140,9 +140,8 @@ in đậm + căn giữa như bản gốc bạn đã cung cấp ban đầu.
   giống" của khung nguyên tắc).
 - **X-quang / Siêu âm (tổng quát, tuyến giáp, tuyến vú)** (cập nhật 13/12/2026) —
   X-quang "Phổi sáng bình thường" → ghi `bt`, khác → `x`. Siêu âm có chữ "CHƯA
-  THẤY BẤT THƯỜNG" → `bt`, khác → `x`. Kết quả `x` được thêm NGUYÊN VĂN vào cuối
-  cột Ghi chú, cách nhau bằng dấu phẩy (vẫn đồng thời đưa vào cột Đánh giá như
-  trước). Ô trống thì để trống.
+  THẤY BẤT THƯỜNG" → `bt`, khác → `x`. Kết quả `x` được ghi vào cột Đánh giá
+  (không ghi lại vào Ghi chú). Ô trống thì để trống.
 - **Siêu âm tuyến giáp (SATG)** (thêm 13/12/2026) — làm giống hệt Siêu âm tổng
   quát: nếu file Mẫu 03 có cột hàng 4 tên đúng `SATG` thì ô chọn ở Mục 3 tự
   chọn sẵn; cột nằm ngay sau Siêu âm tổng quát trong bảng tổng hợp, tự ẩn nếu

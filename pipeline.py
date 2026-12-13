@@ -435,7 +435,7 @@ def process_row(row, index, manual_keyword_map, lab_ref, cbc_ref,
     # hanh vi cu - yeu cau Jo 30/09/2026) ---
     satq_kw = manual_keyword_map.get("satq")
     satq_raw = row.get(satq_kw) if satq_kw else None
-    rec["satq"], _ = T.sieuam_flag(satq_raw)   # bt / x (13/12/2026), nguyen van o rec "ghichu" khi x
+    rec["satq"], _ = T.sieuam_flag(satq_raw)   # bt / x (13/12/2026), nguyen van o cot DANH GIA khi x
     # Sieu am tuyen giap (SATG, them 13/12/2026): lam GIONG HET sieu am tong quat -
     # chi lay tu cot nguoi dung chon o Muc 3 (tu dong chon san neu file co cot "SATG"),
     # khong co keyword mac dinh; giu nguyen van, dua vao Danh gia neu bat thuong.
@@ -519,14 +519,7 @@ def process_row(row, index, manual_keyword_map, lab_ref, cbc_ref,
     icd_fallback = build_icd_fallback(row) if icd_fallback_enabled else None
     rec["ghichu"], w = T.ghichu_priority(row.get("de_nghi"), row.get("danh_muc_de_nghi"), icd_fallback)
     rec["ghichu"], _ = T.sentence_case(rec["ghichu"])  # chi hoa chu dau dong, khong con Proper Case (dinh chinh 30/09/2026)
-    # X-quang / Sieu am (tong quat, tuyen giap, tuyen vu) 'x' -> them NGUYEN VAN ket qua do
-    # vao cuoi GHI CHU, cach nhau bang dau phay (yeu cau Jo 13/12/2026)
-    cls_texts = [str(raw).strip() for raw, flag in
-                 ((xq_raw, rec["xq"]), (satq_raw, rec["satq"]), (satg_raw, rec["satg"]), (satv_raw, rec["satv"]))
-                 if flag == "x" and raw is not None and str(raw).strip()]
-    if cls_texts:
-        base = (rec["ghichu"] or "").strip().rstrip(" .;,")
-        rec["ghichu"] = ", ".join(([base] if base else []) + cls_texts)
+    # (13/12/2026) Ket qua X-quang / Sieu am 'x' da duoc ghi o cot DANH GIA -> KHONG ghi lai vao GHI CHU.
     if w:
         canhbao_parts.append(w)
 
