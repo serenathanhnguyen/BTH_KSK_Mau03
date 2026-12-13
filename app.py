@@ -33,7 +33,7 @@ NO_KEYWORD_LAB_IDS = ["aciduric", "cho", "tri", "hdl", "ldl"]  # chua co keyword
 # nhan hien thi, danh sach keyword UU TIEN de TU DONG chon san trong dropdown -
 # xet theo thu tu, chon keyword DAU TIEN co mat trong file dang xu ly).
 # Neu Jo tu them cot vao file Mau 03 voi DUNG cac ten keyword nay (CHO, TRI,
-# HDL, LDL, URIC, SATQ, SAV, XQ) thi dropdown tuong ung se TU DONG chon san cot
+# HDL, LDL, URIC, SATQ, SATG, SAV, XQ) thi dropdown tuong ung se TU DONG chon san cot
 # do ngay khi tai file len - khong can bam chon lai moi lan (yeu cau Jo 30/09/2026).
 # "XQ"/"xq" va "sieu_am_2_tuyen_vu" duoc giu la uu tien thu 2 de KHONG lam hong
 # file Mau 03 chuan (da co san 2 cot nay voi keyword goc, hoat dong tu truoc gio).
@@ -44,6 +44,7 @@ EXTRA_MANUAL_FIELDS = [
     ("hdl", "HDL-Cholesterol", ["HDL"]),
     ("ldl", "LDL-Cholesterol", ["LDL"]),
     ("satq", "Siêu âm tổng quát (SATQ)", ["SATQ"]),
+    ("satg", "Siêu âm tuyến giáp (SATG)", ["SATG"]),
     ("satv", "Siêu âm vú (SAV)", ["SAV", "sieu_am_2_tuyen_vu"]),
     ("xq", "X-quang (XQ)", ["XQ", "kskdk_chuan_doan_hinh_anh"]),
 ]
@@ -140,10 +141,10 @@ def main():
     sort_by_ten = st.checkbox("Sắp xếp theo cột TÊN (A→Z, theo bảng chữ cái tiếng Việt)", value=True)
 
     st.subheader("3. Ánh xạ thủ công cho các chỉ số chưa có keyword mặc định")
-    st.caption("Cholesterol/Triglycerid/HDL/LDL/Acid Uric/Siêu âm tổng quát/Siêu âm vú/X-quang thường KHÔNG có "
+    st.caption("Cholesterol/Triglycerid/HDL/LDL/Acid Uric/Siêu âm tổng quát/Siêu âm tuyến giáp/Siêu âm vú/X-quang thường KHÔNG có "
                "keyword cố định trong Mẫu 03 — chọn đúng cột nguồn nếu file này có đo các chỉ số này, để trống "
                "nếu không có. Mẹo: nếu bạn tự thêm cột vào file Mẫu 03 với đúng tên CHO, TRI, HDL, LDL, URIC, "
-               "SATQ, SAV, XQ thì ô tương ứng bên dưới sẽ TỰ ĐỘNG chọn sẵn cột đó, không cần bấm chọn lại mỗi lần.")
+               "SATQ, SATG, SAV, XQ thì ô tương ứng bên dưới sẽ TỰ ĐỘNG chọn sẵn cột đó, không cần bấm chọn lại mỗi lần.")
     available_keywords = [""] + sorted(rr.kw_to_cols.keys())
     manual_map = {}
     cols_ui = st.columns(3)
