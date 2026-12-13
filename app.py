@@ -43,7 +43,7 @@ EXTRA_MANUAL_FIELDS = [
     ("triglycerid", "Triglycerid (TRI)", ["TRI"]),
     ("hdl", "HDL-Cholesterol", ["HDL"]),
     ("ldl", "LDL-Cholesterol", ["LDL"]),
-    ("satq", "Siêu âm tổng quát (SATQ)", ["SATQ"]),
+    ("satq", "Siêu âm tổng quát (SATQ)", ["SATQ", "sieu_am_tong_quat"]),
     ("satg", "Siêu âm tuyến giáp (SATG)", ["SATG"]),
     ("satv", "Siêu âm vú (SAV)", ["SAV", "sieu_am_2_tuyen_vu"]),
     ("xq", "X-quang (XQ)", ["XQ", "kskdk_chuan_doan_hinh_anh"]),
@@ -140,12 +140,48 @@ def main():
         icd_fallback = st.checkbox("Cho phép ghép ICD khi Ghi rõ & Kết luận đều trống", value=True)
     sort_by_ten = st.checkbox("Sắp xếp theo cột TÊN (A→Z, theo bảng chữ cái tiếng Việt)", value=True)
 
+    st.subheader("2b. Khoảng tham chiếu bình thường của các chỉ số xét nghiệm")
+    st.caption("Mặc định là các giá trị hiện đang dùng (lấy từ lab_reference.json / cbc_reference.json). "
+               "Nếu phòng xét nghiệm đổi khoảng bình thường thì sửa trực tiếp ở đây — áp dụng cho lần xử lý này; "
+               "không sửa thì giữ nguyên mặc định. Giá trị cao hơn 'Cao nhất' → in đậm đỏ; thấp hơn 'Thấp nhất' → in nghiêng.")
+    import copy
+    lab_ref = copy.deepcopy(lab_ref)
+    cbc_ref = copy.deepcopy(cbc_ref)
+    with st.expander("Xem / chỉnh khoảng tham chiếu", expanded=False):
+        def _range_inputs(container, label, rng, key, unit=""):
+            """2 o nhap Thap nhat / Cao nhat, mac dinh = gia tri hien tai trong rng (dict duoi/tren)."""
+            a, b = container.columns(2)
+            lo = a.number_input(f"{label} — thấp nhất {unit}", value=float(rng["duoi"]), format="%.3f", key=f"{key}_lo")
+            hi = b.number_input(f"{label} — cao nhất {unit}", value=float(rng["tren"]), format="%.3f", key=f"{key}_hi")
+            rng["duoi"], rng["tren"] = lo, hi
+
+        st.markdown("**Sinh hóa máu**")
+        LAB_LABELS = {"alt": "ALT (GPT)", "ast": "AST (GOT)", "ure": "Urê", "creatinin": "Creatinin",
+                      "acid_uric": "Acid Uric", "glucose": "Glucose", "cholesterol": "Cholesterol toàn phần",
+                      "triglycerid": "Triglycerid", "hdl": "HDL-Cholesterol", "ldl": "LDL-Cholesterol"}
+        for k, lbl in LAB_LABELS.items():
+            if k in lab_ref["mau"]:
+                _range_inputs(st, lbl, lab_ref["mau"][k], f"ref_lab_{k}", f"({lab_ref['mau'][k].get('don_vi', '')})")
+        st.markdown("**Nước tiểu**")
+        _range_inputs(st, "Tỉ trọng", lab_ref["nuoc_tieu"]["titrong"], "ref_nt_titrong")
+        _range_inputs(st, "pH", lab_ref["nuoc_tieu"]["ph"], "ref_nt_ph")
+        st.markdown("**Công thức máu**")
+        hb_rng = cbc_ref["nguong"]["hb"]["nhom"]["nam"]
+        _range_inputs(st, "Hb", hb_rng, "ref_cbc_hb", "(g/dL)")
+        if hb_rng is not None and cbc_ref["nguong"]["hb"]["nhom"].get("nu_khong_thai") is not None:
+            cbc_ref["nguong"]["hb"]["nhom"]["nu_khong_thai"] = dict(hb_rng)  # dung chung nam / nu khong thai nhu truoc
+        for k, lbl in (("mcv", "MCV"), ("wbc", "Bạch cầu (WBC)"), ("plt", "Tiểu cầu (PLT)"), ("rbc", "Hồng cầu (RBC)")):
+            if k in cbc_ref["nguong"]:
+                _range_inputs(st, lbl, cbc_ref["nguong"][k]["nhom"]["mac_dinh"], f"ref_cbc_{k}",
+                              f"({cbc_ref['nguong'][k].get('don_vi', '')})")
+
     st.subheader("3. Ánh xạ thủ công cho các chỉ số chưa có keyword mặc định")
     st.caption("Cholesterol/Triglycerid/HDL/LDL/Acid Uric/Siêu âm tổng quát/Siêu âm tuyến giáp/Siêu âm vú/X-quang thường KHÔNG có "
                "keyword cố định trong Mẫu 03 — chọn đúng cột nguồn nếu file này có đo các chỉ số này, để trống "
                "nếu không có. Mẹo: nếu bạn tự thêm cột vào file Mẫu 03 với đúng tên CHO, TRI, HDL, LDL, URIC, "
                "SATQ, SATG, SAV, XQ thì ô tương ứng bên dưới sẽ TỰ ĐỘNG chọn sẵn cột đó, không cần bấm chọn lại mỗi lần.")
     available_keywords = [""] + sorted(rr.kw_to_cols.keys())
+    _lower_to_kw = {k.lower(): k for k in rr.kw_to_cols}  # nhan dang khong phan biet hoa/thuong (uric, cho, SATG...)
     manual_map = {}
     cols_ui = st.columns(3)
     default_kw = {"alt": "kskdk_shm_alat_gpt", "ast": "kskdk_shm_asat_got",
@@ -159,8 +195,9 @@ def main():
         (theo thu tu candidates) thuc su co mat trong file dang xu ly, de dropdown
         tu chon san - hoac 0 (de trong) neu khong co keyword nao khop."""
         for kw in candidates:
-            if kw in rr.kw_to_cols:
-                return available_keywords.index(kw)
+            real = _lower_to_kw.get(kw.lower())
+            if real is not None:
+                return available_keywords.index(real)
         return 0
 
     for i, (key, label, candidates) in enumerate(EXTRA_MANUAL_FIELDS):
