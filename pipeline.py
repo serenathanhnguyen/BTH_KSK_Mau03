@@ -435,16 +435,16 @@ def process_row(row, index, manual_keyword_map, lab_ref, cbc_ref,
     # hanh vi cu - yeu cau Jo 30/09/2026) ---
     satq_kw = manual_keyword_map.get("satq")
     satq_raw = row.get(satq_kw) if satq_kw else None
-    rec["satq"], _ = T.verbatim(satq_raw)
+    rec["satq"], _ = T.sieuam_flag(satq_raw)   # bt / x (13/12/2026), nguyen van o rec "ghichu" khi x
     # Sieu am tuyen giap (SATG, them 13/12/2026): lam GIONG HET sieu am tong quat -
     # chi lay tu cot nguoi dung chon o Muc 3 (tu dong chon san neu file co cot "SATG"),
     # khong co keyword mac dinh; giu nguyen van, dua vao Danh gia neu bat thuong.
     satg_kw = manual_keyword_map.get("satg")
     satg_raw = row.get(satg_kw) if satg_kw else None
-    rec["satg"], _ = T.verbatim(satg_raw)
+    rec["satg"], _ = T.sieuam_flag(satg_raw)
     satv_kw = manual_keyword_map.get("satv") or "sieu_am_2_tuyen_vu"
     satv_raw = row.get(satv_kw)
-    rec["satv"], _ = T.verbatim(satv_raw)
+    rec["satv"], _ = T.sieuam_flag(satv_raw)
     xq_kw = manual_keyword_map.get("xq") or "kskdk_chuan_doan_hinh_anh"
     xq_raw = row.get(xq_kw)
     rec["xq"], _ = T.xquang_flag(xq_raw)
@@ -500,8 +500,9 @@ def process_row(row, index, manual_keyword_map, lab_ref, cbc_ref,
             extra_findings.append(hi_label)
         elif info["italic"]:
             extra_findings.append(lo_label)
-    for raw_val, prefix in ((xq_raw, "XQ"), (satq_raw, "SATQ"), (satg_raw, "SATG"), (satv_raw, "SATV")):
-        flag, _ = T.finding_flag(raw_val)
+    for raw_val, prefix, flagger in ((xq_raw, "XQ", T.finding_flag), (satq_raw, "SATQ", T.sieuam_flag),
+                                     (satg_raw, "SATG", T.sieuam_flag), (satv_raw, "SATV", T.sieuam_flag)):
+        flag, _ = flagger(raw_val)
         if flag == "x":
             text = T.format_finding_for_danhgia(raw_val, prefix)
             if text:
@@ -518,6 +519,14 @@ def process_row(row, index, manual_keyword_map, lab_ref, cbc_ref,
     icd_fallback = build_icd_fallback(row) if icd_fallback_enabled else None
     rec["ghichu"], w = T.ghichu_priority(row.get("de_nghi"), row.get("danh_muc_de_nghi"), icd_fallback)
     rec["ghichu"], _ = T.sentence_case(rec["ghichu"])  # chi hoa chu dau dong, khong con Proper Case (dinh chinh 30/09/2026)
+    # X-quang / Sieu am (tong quat, tuyen giap, tuyen vu) 'x' -> them NGUYEN VAN ket qua do
+    # vao cuoi GHI CHU, cach nhau bang dau phay (yeu cau Jo 13/12/2026)
+    cls_texts = [str(raw).strip() for raw, flag in
+                 ((xq_raw, rec["xq"]), (satq_raw, rec["satq"]), (satg_raw, rec["satg"]), (satv_raw, rec["satv"]))
+                 if flag == "x" and raw is not None and str(raw).strip()]
+    if cls_texts:
+        base = (rec["ghichu"] or "").strip().rstrip(" .;,")
+        rec["ghichu"] = ", ".join(([base] if base else []) + cls_texts)
     if w:
         canhbao_parts.append(w)
 
