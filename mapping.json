@@ -385,6 +385,16 @@
       "order": 32
     },
     {
+      "id": "satg",
+      "label": "Siêu âm tuyến giáp",
+      "group": "CẬN LÂM SÀNG",
+      "source_keywords": [],
+      "transform": "verbatim",
+      "required": false,
+      "enabled_default": "auto",
+      "order": 33
+    },
+    {
       "id": "satv",
       "label": "Siêu âm tuyến vú",
       "group": "CẬN LÂM SÀNG",
@@ -394,7 +404,7 @@
       "transform": "verbatim",
       "required": false,
       "enabled_default": "auto",
-      "order": 33
+      "order": 34
     },
     {
       "id": "xq",
@@ -406,7 +416,7 @@
       "transform": "verbatim",
       "required": false,
       "enabled_default": "auto",
-      "order": 34
+      "order": 35
     },
     {
       "id": "xeploai",
@@ -418,7 +428,7 @@
       "transform": "xeploai_max",
       "required": true,
       "enabled_default": true,
-      "order": 35
+      "order": 36
     },
     {
       "id": "danhgia",
@@ -430,7 +440,7 @@
       "transform": "danhgia_from_icd",
       "required": false,
       "enabled_default": true,
-      "order": 36
+      "order": 37
     },
     {
       "id": "ghichu",
@@ -443,7 +453,7 @@
       "transform": "ghichu_priority",
       "required": false,
       "enabled_default": true,
-      "order": 37
+      "order": 38
     }
   ]
 }
