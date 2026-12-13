@@ -472,12 +472,6 @@ _BINH_THUONG_PATTERNS = {
     "KHÔNG GHI NHẬN BẤT THƯỜNG",
     "CHƯA PHÁT HIỆN BẤT THƯỜNG",
     "KHÔNG PHÁT HIỆN BẤT THƯỜNG",
-    # Cau "binh thuong" co san trong sheet NhapLieu cua Mau 03 (dong Sieu am: go 1 =
-    # lay gia tri cot B) - truoc day bi coi nham la bat thuong va dua vao DANH GIA
-    # (them 13/12/2026 cung luc voi cot SATG).
-    "HIỆN CHƯA THẤY BẤT THƯỜNG TRÊN SIÊU ÂM TỔNG QUÁT",
-    "HIỆN CHƯA THẤY BẤT THƯỜNG TRÊN SIÊU ÂM TUYẾN GIÁP",
-    "HIỆN CHƯA THẤY BẤT THƯỜNG TRÊN SIÊU ÂM TUYẾN VÚ",
 }
 
 
@@ -504,6 +498,22 @@ def xquang_flag(raw, **kw):
 # hien tai cua cot satq/satg/satv (van la verbatim nguyen van - yeu cau rieng
 # truoc do cua Jo, khong doi) - yeu cau Jo 30/09/2026 dot 3.
 finding_flag = xquang_flag
+
+
+_SIEUAM_BINH_THUONG_PHRASE = "CHƯA THẤY BẤT THƯỜNG"
+
+
+def sieuam_flag(raw, **kw):
+    """Cac cot SIEU AM (satq/satg/satv) - yeu cau Jo 13/12/2026: ket qua co CHU
+    'CHƯA THẤY BẤT THƯỜNG' (khong phan biet hoa/thuong) -> 'bt'; co gia tri
+    khac -> 'x' (nguyen van duoc dua them vao cot GHI CHU); o trong -> None.
+    Van coi cac cum 'binh thuong' thong dung (xem _BINH_THUONG_PATTERNS) la 'bt'."""
+    if raw is None or str(raw).strip() == "":
+        return None, None
+    text = _normalize_ws_upper(raw)
+    if _SIEUAM_BINH_THUONG_PHRASE in text or text in _BINH_THUONG_PATTERNS:
+        return "bt", None
+    return "x", None
 
 
 _THEO_DOI_PREFIX_RE = re.compile(r"^theo\s*dõi\s*:?\s*", re.IGNORECASE)
