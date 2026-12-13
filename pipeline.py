@@ -436,6 +436,12 @@ def process_row(row, index, manual_keyword_map, lab_ref, cbc_ref,
     satq_kw = manual_keyword_map.get("satq")
     satq_raw = row.get(satq_kw) if satq_kw else None
     rec["satq"], _ = T.verbatim(satq_raw)
+    # Sieu am tuyen giap (SATG, them 13/12/2026): lam GIONG HET sieu am tong quat -
+    # chi lay tu cot nguoi dung chon o Muc 3 (tu dong chon san neu file co cot "SATG"),
+    # khong co keyword mac dinh; giu nguyen van, dua vao Danh gia neu bat thuong.
+    satg_kw = manual_keyword_map.get("satg")
+    satg_raw = row.get(satg_kw) if satg_kw else None
+    rec["satg"], _ = T.verbatim(satg_raw)
     satv_kw = manual_keyword_map.get("satv") or "sieu_am_2_tuyen_vu"
     satv_raw = row.get(satv_kw)
     rec["satv"], _ = T.verbatim(satv_raw)
@@ -494,7 +500,7 @@ def process_row(row, index, manual_keyword_map, lab_ref, cbc_ref,
             extra_findings.append(hi_label)
         elif info["italic"]:
             extra_findings.append(lo_label)
-    for raw_val, prefix in ((xq_raw, "XQ"), (satq_raw, "SATQ"), (satv_raw, "SATV")):
+    for raw_val, prefix in ((xq_raw, "XQ"), (satq_raw, "SATQ"), (satg_raw, "SATG"), (satv_raw, "SATV")):
         flag, _ = T.finding_flag(raw_val)
         if flag == "x":
             text = T.format_finding_for_danhgia(raw_val, prefix)
@@ -549,6 +555,7 @@ def column_availability(records):
         avail[col_id] = any(r["lab"][key]["value"] is not None for r in records)
     avail["nt"] = any(r.get("nt") is not None for r in records)
     avail["satq"] = any(r.get("satq") for r in records)
+    avail["satg"] = any(r.get("satg") for r in records)
     avail["satv"] = any(r.get("satv") for r in records)
     avail["xq"] = any(r.get("xq") for r in records)
     avail["ctm"] = any(r.get("ctm") not in (None, "") for r in records)
