@@ -64,11 +64,11 @@ def main():
         assert "SATG Nhân giáp thùy phải 5mm" in (b["danhgia"] or ""), b["danhgia"]
         print("OK SATG: bt/x dung; binh thuong khong vao Danh gia; bat thuong vao Danh gia:", b["danhgia"])
 
-        # GHI CHU: ket qua 'x' duoc them NGUYEN VAN o cuoi, cach nhau bang dau phay
+        # GHI CHU: khong them ket qua 'x' (da nam o Danh gia)
         assert a["ghichu"] == "Bình thường, hẹn khám định kỳ lần sau", a["ghichu"]
-        assert b["ghichu"].endswith(", NHÂN GIÁP THÙY PHẢI 5MM, TIRADS 3"), b["ghichu"]
-        assert c["ghichu"] == "Có yếu tố nguy cơ, cần theo dõi thêm, TĂNG ĐẬM RỐN PHỔI", c["ghichu"]
-        print("OK Ghi chu them nguyen van ket qua x (X-quang / Sieu am):", c["ghichu"])
+        assert "NHÂN GIÁP" not in b["ghichu"].upper(), b["ghichu"]
+        assert c["ghichu"] == "Có yếu tố nguy cơ, cần theo dõi thêm", c["ghichu"]
+        print("OK Ghi chu KHONG chua ket qua x (X-quang / Sieu am) - da co o Danh gia:", c["ghichu"])
 
         # cac cau 'HIEN CHUA THAY BAT THUONG...' cua sieu am tong quat / vu cung la binh thuong
         import transforms as T
@@ -119,7 +119,7 @@ def main():
         assert ids2.index("satg") == ids2.index("satq") + 1, ids2
         by2 = {r["cccd"]: r for r in recs2}
         assert by2["000000000001"]["satq"] == "x" and by2["000000000002"]["satq"] == "bt"
-        assert by2["000000000001"]["ghichu"] == "Bình thường, hẹn khám định kỳ lần sau, SIÊU ÂM BỤNG: GAN NHIỄM MỠ ĐỘ 1", by2["000000000001"]["ghichu"]
+        assert by2["000000000001"]["ghichu"] == "Bình thường, hẹn khám định kỳ lần sau", by2["000000000001"]["ghichu"]
         out2 = os.path.join(tmpdir, "out_both.xlsx")
         report_mod.build_report(recs2, enabled2, META, out2)
         wo2 = openpyxl.load_workbook(out2).active
